@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUKSHMAP · SRM-Net Mission Console</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <canvas id="starfield"></canvas>
+    <div class="nebula" aria-hidden="true"></div>
+    <div id="shootingStars" aria-hidden="true"></div>
+
+    <nav class="topnav">
+        <div class="nav-brand">
+            <span class="brand-mark">◎</span>
+            <span class="brand-name">SUKSHMAP</span>
+            <span class="brand-tag">PRECISION FROM SPACE</span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#pipeline">Pipeline</a></li>
+            <li><a href="#demo">Live Demo</a></li>
+            <li><a href="#stack">Tech Stack</a></li>
+            <li><a href="#impact">Impact</a></li>
+            <li><a href="#research">Source</a></li>
+        </ul>
+        <div class="nav-status">
+            <span class="status-dot"></span> SYSTEM NOMINAL
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero" id="top">
+        <div class="hero-telemetry">
+            <span>PS ID 26142</span><span class="dot-sep">·</span><span>THEME: SPACE TECHNOLOGY</span><span class="dot-sep">·</span><span>CATEGORY: SOFTWARE</span>
+        </div>
+
+        <div class="solar-outer" id="solarOuter">
+            <div class="solar-spin">
+                <div class="solar-tilt" id="solarTilt">
+                    <div class="orbit-3d orbit-3d-3"></div>
+                    <div class="orbit-3d orbit-3d-2">
+                        <div class="sat-3d sat-alt"></div>
+                    </div>
+                    <div class="orbit-3d orbit-3d-1">
+                        <div class="sat-3d"></div>
+                    </div>
+                    <div class="planet-core"></div>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="hero-title">
+            <span class="hero-title-line">SRM&#8209;Net</span>
+        </h1>
+        <p class="hero-sub">Watch a 10m Sentinel&#8209;2 tile become a sub&#8209;4m map, live, in your browser.</p>
+        <div class="hero-actions">
+            <a href="#demo" class="btn btn-primary">Run the live demo</a>
+            <a href="#pipeline" class="btn btn-ghost">See the pipeline</a>
+        </div>
+        <div class="hero-readout">
+            <div class="readout-item"><span class="readout-value" data-count="10">0</span><span class="readout-unit">m input GSD</span></div>
+            <div class="readout-item"><span class="readout-value" data-count="4">0</span><span class="readout-unit">m output GSD</span></div>
+            <div class="readout-item"><span class="readout-value" data-count="5">0</span><span class="readout-unit">day revisit</span></div>
+        </div>
+        <div class="scroll-cue">scroll to descend &#8595;</div>
+    </header>
+
+    <main>
+
+        <!-- PIPELINE -->
+        <section class="section" id="pipeline">
+            <div class="section-head">
+                <span class="eyebrow">ORBITAL PIPELINE</span>
+                <h2>Five stations, one orbit</h2>
+                <p>Every tile makes the same trip &mdash; from raw Sentinel&#8209;2 capture to a served, uncertainty&#8209;scored map. Click a station to inspect it.</p>
+            </div>
+            <div class="orbit-perspective">
+                <div class="orbit-stage" id="orbitStage">
+                    <svg id="orbitSvg" viewBox="0 0 800 800" aria-hidden="true">
+        <circle class="orbit-path" cx="400" cy="400" r="300"></circle>
+        <circle id="flowDot" class="flow-dot" cx="400" cy="100" r="5"></circle>
+      </svg>
+                    <div class="orbit-center">
+                        <div class="orbit-center-glow"></div>
+                        <span>Sentinel&#8209;2<br>Tile</span>
+                    </div>
+                    <!-- station buttons injected by JS -->
+                </div>
+            </div>
+            <div class="orbit-detail" id="orbitDetail">
+                <h3 id="orbitDetailTitle">Cloud &amp; atmospheric pre&#8209;processing</h3>
+                <p id="orbitDetailBody">Loading…</p>
+            </div>
+        </section>
+
+        <!-- DEMO -->
+        <section class="section demo-section" id="demo">
+            <div class="section-head">
+                <span class="eyebrow">MISSION SIMULATOR</span>
+                <h2>Run a super-resolution pass</h2>
+                <p>Pick a terrain, dial in some cloud cover, and watch the tile sharpen in real time.</p>
+            </div>
+
+            <div class="demo-console">
+                <div class="demo-controls">
+                    <label class="control-label" for="terrainSelect">Terrain type</label>
+                    <select id="terrainSelect" class="control-select">
+        <option value="agri">Agricultural fields</option>
+        <option value="urban">Urban block</option>
+        <option value="coastal">Coastal wetland</option>
+        <option value="forest">Forest canopy</option>
+      </select>
+
+                    <label class="control-label" for="cloudRange">Simulated cloud fraction: <span id="cloudVal">10%</span></label>
+                    <input type="range" id="cloudRange" min="0" max="60" value="10" class="control-range">
+
+                    <button id="runBtn" class="btn btn-primary btn-block">Run SRM-Net pass</button>
+                    <button id="resetBtn" class="btn btn-ghost btn-block">Reset console</button>
+
+                    <div class="metric-grid" id="metricGrid">
+                        <div class="metric"><span class="metric-label">PSNR</span><span class="metric-value" id="mPSNR">&mdash;</span></div>
+                        <div class="metric"><span class="metric-label">SSIM</span><span class="metric-value" id="mSSIM">&mdash;</span></div>
+                        <div class="metric"><span class="metric-label">SAM</span><span class="metric-value" id="mSAM">&mdash;</span></div>
+                    </div>
+                    <p class="metric-note">Illustrative metrics for demo purposes.</p>
+                </div>
+
+                <div class="demo-viewport">
+                    <div class="viewport-tabs">
+                        <button class="vtab active" data-mode="compare">Compare</button>
+                        <button class="vtab" data-mode="confidence">Confidence map</button>
+                    </div>
+
+                    <div class="compare-wrap" id="compareWrap">
+                        <canvas id="canvasHR" width="480" height="480"></canvas>
+                        <canvas id="canvasLR" width="480" height="480"></canvas>
+                        <div class="compare-handle" id="compareHandle"></div>
+                        <span class="chip chip-left">10m input</span>
+                        <span class="chip chip-right">sub-4m output</span>
+                    </div>
+
+                    <div class="confidence-wrap" id="confidenceWrap" hidden>
+                        <canvas id="canvasConf" width="480" height="480"></canvas>
+                        <span class="chip chip-left">pixel-wise confidence</span>
+                    </div>
+
+                    <div class="viewport-status" id="viewportStatus">Idle — press &ldquo;Run SRM-Net pass&rdquo; to generate a tile.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH STACK -->
+        <section class="section" id="stack">
+            <div class="section-head">
+                <span class="eyebrow">TECHNICAL APPROACH</span>
+                <h2>Tech stack</h2>
+            </div>
+            <div class="stack-grid">
+                <div class="stack-card">
+                    <span class="stack-icon">&#123;&#125;</span>
+                    <h3>Python + PyTorch</h3>
+                    <p>Transformer&ndash;GAN super-resolution model</p>
+                </div>
+                <div class="stack-card">
+                    <span class="stack-icon">&#9737;</span>
+                    <h3>Sentinel-2 API</h3>
+                    <p>Copernicus Data Space / openEO</p>
+                </div>
+                <div class="stack-card">
+                    <span class="stack-icon">&#9776;</span>
+                    <h3>GDAL · Rasterio · QGIS</h3>
+                    <p>Geospatial pre/post-processing</p>
+                </div>
+                <div class="stack-card">
+                    <span class="stack-icon">&#9670;</span>
+                    <h3>FastAPI + Web-GIS</h3>
+                    <p>Dashboard for served outputs</p>
+                </div>
+                <div class="stack-card">
+                    <span class="stack-icon">&#9889;</span>
+                    <h3>CUDA GPU</h3>
+                    <p>ONNX / TensorRT deployment</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPACT -->
+        <section class="section" id="impact">
+            <div class="section-head">
+                <span class="eyebrow">IMPACT AND BENEFITS</span>
+                <h2>Who it serves</h2>
+            </div>
+            <div class="impact-tabs" id="impactTabs">
+                <button class="itab active" data-tab="ntro">NTRO &amp; Allied Agencies</button>
+                <button class="itab" data-tab="agri">Ministry of Agriculture</button>
+                <button class="itab" data-tab="urban">Urban Local Bodies</button>
+                <button class="itab" data-tab="ndma">NDMA / Disaster Response</button>
+            </div>
+            <div class="impact-panel" id="impactPanel">
+                <p id="impactPanelText">A sovereign, software-only resolution upgrade for security-sensitive Earth observation &mdash; no new satellite hardware.</p>
+            </div>
+            <div class="impact-chip-row">
+                <span class="impact-chip">Economic</span>
+                <span class="impact-chip">Social</span>
+                <span class="impact-chip">Environmental</span>
+                <span class="impact-chip">Strategic</span>
+            </div>
+        </section>
+
+        <!-- SOURCE -->
+        <section class="section" id="research">
+            <div class="section-head">
+                <span class="eyebrow">GO DEEPER</span>
+                <h2>The real thing, straight from the source</h2>
+            </div>
+            <div class="source-row">
+                <a class="source-card" href="https://dataspace.copernicus.eu" target="_blank" rel="noopener">
+                    <span class="source-icon">&#9737;</span>
+                    <div>
+                        <h4>Copernicus Data Space</h4>
+                        <p>Live Sentinel-2 L2A imagery, free &amp; open</p>
+                    </div>
+                    <span class="source-arrow">&rarr;</span>
+                </a>
+                <a class="source-card" href="https://youtube.com/watch?v=cQoHSStTEdM" target="_blank" rel="noopener">
+                    <span class="source-icon">&#9654;</span>
+                    <div>
+                        <h4>PS 26142 Reference Video</h4>
+                        <p>NTRO &middot; Smart India Hackathon 2026</p>
+                    </div>
+                    <span class="source-arrow">&rarr;</span>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div>
+            <span class="brand-mark">◎</span> SUKSHMAP &mdash; Smart India Hackathon 2026 &middot; PS 26142
+        </div>
+        <div class="footer-sub">Deep Learning Based Super Resolution Mapping (SRM) from Medium Resolution Satellite Imageries</div>
+    </footer>
+
+    <script src="js/starfield.js"></script>
+    <script src="js/scene3d.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
